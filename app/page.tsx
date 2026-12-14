@@ -1,12 +1,10 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import type { Auction } from "@/types/auction";
+import { getAuctions } from "@/services/auctions";
 
 export default async function Home() {
-  const response = await fetch("http://localhost:4000/auctions");
-  const auctions: Auction[] = await response.json();
-
-  console.log(auctions);
+  const auctions: Auction[] = await getAuctions();
 
   return auctions.length === 0 ? (
     <p className="state-message">No auctions.</p>
