@@ -16,3 +16,19 @@ export async function getAuctions(status: string): Promise<Auction[]> {
     (a, b) => new Date(a.endsAt).getTime() - new Date(b.endsAt).getTime(),
   );
 }
+
+export async function getAuctionById(id: string) {
+  const response = await fetch(`${API_URL}/auctions/${id}`);
+
+  console.log("API status:", response.status);
+
+  if (response.status === 404 || response.status === 400) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error("RetroBid server is not responding.");
+  }
+
+  return response.json();
+}
