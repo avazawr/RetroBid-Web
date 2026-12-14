@@ -1,42 +1,33 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import Link from "next/link";
 import type { Auction } from "@/types/auction";
 import { getAuctions } from "@/services/auctions";
 
-export default async function Home() {
-  const auctions: Auction[] = await getAuctions();
+import AuctionStatusSwitch from "@/components/AuctionStatusSwitch";
+import AuctionCard from "@/components/AuctionCard";
 
-  return auctions.length === 0 ? (
-    <p className="state-message">No auctions.</p>
-  ) : (
-    auctions.map((auction: Auction) => (
-      <Link
-        key={auction.id}
-        className="block font-semibold no-underline"
-        href={`/auctions/${auction.id}`}
-      >
-        <Card className="mb-[10px]">
-          <CardHeader>
-            <CardTitle>{auction.title}</CardTitle>
-          </CardHeader>
+type Props = {
+  searchParams: Promise<{ status?: string }>;
+};
 
-          <CardContent>
-            <p className="mb-2 text-muted-foreground">{auction.description}</p>
+export default async function Home({ searchParams }: Props) {
+  const { status } = await searchParams;
 
-            <div className="flex flex-wrap justify-between gap-3 text-sm">
-              <span>
-                Price: {(auction.currentPriceInCents / 100).toFixed(2)} €
-              </span>
-              <span>Bids: {auction.bidCount}</span>
-              <span>Seller: {auction.owner_name}</span>
-              <span>
-                Ends: {new Date(auction.endsAt).toLocaleString("de-DE")}
-              </span>
-              <span>Status: {auction.status}</span>
-            </div>
-          </CardContent>
-        </Card>
-      </Link>
-    ))
+  const auctions: Auction[] = await getAuctions(
+    status === "closed" ? "closed" : "open",
+  );
+
+  return (
+    <>
+      <AuctionStatusSwitch />
+
+      {auctions.length === 0 ? (
+        <p className="state-message">No auctions found.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {auctions.map((auction: Auction) => (
+            <AuctionCard key={auction.id} auction={auction} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }
