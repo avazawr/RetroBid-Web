@@ -1,7 +1,8 @@
 import Countdown from "@/components/Countdown";
 import { getAuctionById } from "@/services/auctions";
 import { getBidsByAuction } from "@/services/bids";
-import Link from "next/link";
+import { getToken } from "@/services/session";
+
 import { notFound } from "next/navigation";
 
 const formatPrice = (price: number) =>
@@ -13,6 +14,7 @@ const formatPrice = (price: number) =>
 export default async function AuctionPage({
   params,
 }: PageProps<"/auctions/[id]">) {
+  const token = await getToken();
   const { id } = await params;
   const auction = await getAuctionById(id);
 
@@ -20,7 +22,7 @@ export default async function AuctionPage({
     notFound();
   }
 
-  const sortedBids = await getBidsByAuction(auction.id);
+  const sortedBids = token ? await getBidsByAuction(auction.id) : [];
 
   return (
     <>
@@ -89,7 +91,11 @@ export default async function AuctionPage({
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-semibold">Bid history</h2>
 
-        {sortedBids.length === 0 ? (
+        {!token ? (
+          <p className="rounded-lg border bg-muted/30 p-6 text-center text-muted-foreground">
+            Only signed-in users can view bid history.
+          </p>
+        ) : sortedBids.length === 0 ? (
           <p className="rounded-lg border bg-muted/30 p-6 text-center text-muted-foreground">
             No bids yet.
           </p>

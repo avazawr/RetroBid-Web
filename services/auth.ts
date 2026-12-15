@@ -26,5 +26,11 @@ export async function loginUser(data: { username: string; password: string }) {
     body: JSON.stringify(data),
   });
 
-  return response;
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Login failed");
+  }
+
+  return result as { accessToken: string };
 }

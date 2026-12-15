@@ -2,41 +2,55 @@
 
 import { registerUser } from "@/services/auth";
 import { loginUser } from "@/services/auth";
+import { startSession, endSession } from "@/services/session";
+import { redirect } from "next/navigation";
 
 export async function registerAction(data: {
   username: string;
   password: string;
 }) {
-  const response = await registerUser(data);
+  try {
+    const response = await registerUser(data);
+    const result = await response.json();
 
-  if (!response.ok) {
-    const error = await response.json();
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.message || "Registration failed",
+      };
+    }
+
+    const loginResult = await loginUser(data);
+
+    await startSession(loginResult.accessToken);
+  } catch (error) {
     return {
       success: false,
-      message: error.message || "Registration failed",
+      message: error instanceof Error ? error.message : "Registration failed",
     };
   }
 
-  return {
-    success: true,
-  };
+  redirect("/");
 }
 
 export async function loginAction(data: {
   username: string;
   password: string;
 }) {
-  const response = await loginUser(data);
-
-  if (!response.ok) {
-    const error = await response.json();
+  try {
+    const result = await loginUser(data);
+    await startSession(result.accessToken);
+  } catch {
     return {
       success: false,
-      message: error.message || "Login failed",
+      message: "Invalid username or password.",
     };
   }
 
-  return {
-    success: true,
-  };
+  redirect("/");
+}
+
+export async function logoutAction() {
+  await endSession();
+  redirect("/");
 }

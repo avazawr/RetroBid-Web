@@ -4,6 +4,9 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 
+import { getUsername } from "@/services/session";
+import { logoutAction } from "@/actions/auth";
+
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
@@ -11,7 +14,9 @@ export const metadata: Metadata = {
   description: "Browser APP for RetroBid",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const username = await getUsername();
+
   return (
     <html
       lang="en"
@@ -26,19 +31,36 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </h1>
 
             <nav className="flex items-center gap-4">
-              <Link
-                href="/login"
-                className="text-sm font-medium hover:text-sidebar-ring"
-              >
-                Sign in
-              </Link>
+              {username ? (
+                <>
+                  <span className="text-sm font-medium">{username}</span>
 
-              <Link
-                href="/register"
-                className="text-sm font-medium hover:text-sidebar-ring"
-              >
-                Sign up
-              </Link>
+                  <form action={logoutAction}>
+                    <button
+                      type="submit"
+                      className="text-sm font-medium hover:text-sidebar-ring"
+                    >
+                      Sign out
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="text-sm font-medium hover:text-sidebar-ring"
+                  >
+                    Sign in
+                  </Link>
+
+                  <Link
+                    href="/register"
+                    className="text-sm font-medium hover:text-sidebar-ring"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              )}
             </nav>
           </div>
         </header>
