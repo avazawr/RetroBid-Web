@@ -36,6 +36,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <nav className="flex items-center gap-4">
                 {username ? (
                   <>
+                    <Link href="/auctions/new" className="mr-16">
+                      + New Auction
+                    </Link>
+
                     <span className="text-sm font-medium">{username}</span>
 
                     <form action={logoutAction}>
