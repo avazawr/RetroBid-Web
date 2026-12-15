@@ -20,10 +20,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-screen flex flex-col">
         <header className="bg-primary text-white px-6">
-          <div className="max-w-[1240px] mx-auto py-[12px]">
+          <div className="max-w-[1240px] mx-auto py-[12px] flex items-center justify-between">
             <h1 className="text-2xl font-normal [text-shadow:3px_3px_5px_#26352f]">
               <Link href="/">RetroBid Web</Link>
             </h1>
+
+            <nav className="flex items-center gap-4">
+              <Link
+                href="/login"
+                className="text-sm font-medium hover:text-sidebar-ring"
+              >
+                Sign in
+              </Link>
+
+              <Link
+                href="/register"
+                className="text-sm font-medium hover:text-sidebar-ring"
+              >
+                Sign up
+              </Link>
+            </nav>
           </div>
         </header>
 
