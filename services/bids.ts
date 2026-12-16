@@ -1,6 +1,7 @@
 import "server-only";
-import type { Bid, CreateBidDto } from "@/types/bid";
+import type { Bid, CreateBidDto, MyBid } from "@/types/bid";
 import { getToken } from "./session";
+import { redirect } from "next/navigation";
 
 const API_URL = process.env.API_URL;
 
@@ -53,6 +54,28 @@ export async function createBid(auctionID: string, data: CreateBidDto) {
         ? error.message.join(", ")
         : error.message || "Failed to create bid.",
     );
+  }
+
+  return response.json();
+}
+
+export async function getMyBids(): Promise<MyBid[]> {
+  const token = await getToken();
+
+  if (!token) return [];
+
+  const response = await fetch(`${API_URL}/auctions/my-bids`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (response.status === 401) {
+    redirect("/login");
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch my bids.");
   }
 
   return response.json();

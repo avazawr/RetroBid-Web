@@ -36,7 +36,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <nav className="flex items-center gap-4">
                 {username ? (
                   <>
-                    <Link href="/auctions/new" className="mr-16">
+                    <Link href="/my-bids" className="mr-4">
+                      My bids
+                    </Link>
+                    <Link href="/auctions/new" className="mr-20">
                       + New Auction
                     </Link>
 
