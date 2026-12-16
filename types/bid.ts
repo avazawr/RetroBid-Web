@@ -16,3 +16,8 @@ export interface MyBid {
   myBid: number;
   status: MyBidStatus;
 }
+
+export interface MyBidWithDetails extends MyBid {
+  currentPriceInCents: number;
+  endsAt: string;
+}

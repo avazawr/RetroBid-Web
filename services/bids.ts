@@ -1,7 +1,8 @@
 import "server-only";
-import type { Bid, CreateBidDto, MyBid } from "@/types/bid";
+import type { Bid, CreateBidDto, MyBid, MyBidWithDetails } from "@/types/bid";
 import { getToken } from "./session";
 import { redirect } from "next/navigation";
+import { getAuctionById } from "./auctions";
 
 const API_URL = process.env.API_URL;
 
@@ -59,7 +60,7 @@ export async function createBid(auctionID: string, data: CreateBidDto) {
   return response.json();
 }
 
-export async function getMyBids(): Promise<MyBid[]> {
+export async function getMyBids(): Promise<MyBidWithDetails[]> {
   const token = await getToken();
 
   if (!token) return [];
@@ -78,5 +79,17 @@ export async function getMyBids(): Promise<MyBid[]> {
     throw new Error("Failed to fetch my bids.");
   }
 
-  return response.json();
+  const myBids: MyBid[] = await response.json();
+
+  return Promise.all(
+    myBids.map(async (bid) => {
+      const auction = await getAuctionById(bid.id);
+
+      return {
+        ...bid,
+        currentPriceInCents: auction.currentPriceInCents,
+        endsAt: auction.endsAt,
+      };
+    }),
+  );
 }
