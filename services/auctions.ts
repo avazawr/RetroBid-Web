@@ -35,6 +35,10 @@ export async function getAuctionById(id: string) {
 export async function createAuction(data: CreateAuctionDto) {
   const token = await getToken();
 
+  if (!token) {
+    throw new Error("You must be signed in to place a bid.");
+  }
+
   const response = await fetch(`${API_URL}/auctions`, {
     method: "POST",
     headers: {

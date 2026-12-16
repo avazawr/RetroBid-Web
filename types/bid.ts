@@ -3,3 +3,7 @@ export interface Bid {
   createdAt: string;
   amountInCents: number;
 }
+
+export interface CreateBidDto {
+  amountInCents: number;
+}

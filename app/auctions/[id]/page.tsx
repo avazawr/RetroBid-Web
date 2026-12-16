@@ -1,4 +1,5 @@
 import Countdown from "@/components/Countdown";
+import CreateBidsBox from "@/components/CreateBidsBox";
 import { getAuctionById } from "@/services/auctions";
 import { getBidsByAuction } from "@/services/bids";
 import { getToken } from "@/services/session";
@@ -44,7 +45,6 @@ export default async function AuctionPage({
             <p className="text-sm text-muted-foreground">Seller</p>
             <p className="mt-1 font-semibold">{auction.owner_name}</p>
           </div>
-
           <div className="grid grid-cols-2 divide-x ">
             <div>
               <p className="text-sm text-muted-foreground">Auction ends</p>
@@ -71,20 +71,29 @@ export default async function AuctionPage({
               </div>
             )}
           </div>
-
           <div>
             <p className="text-sm text-muted-foreground">Starting price</p>
             <p className="mt-1 text-lg font-semibold">
               {formatPrice(auction.startingPriceInCents)}
             </p>
           </div>
-
           <div className="rounded-lg bg-primary/10 p-4">
             <p className="text-sm text-muted-foreground">Current price</p>
             <p className="mt-1 text-2xl font-bold text-primary">
               {formatPrice(auction.currentPriceInCents)}
             </p>
           </div>
+          {auction.status === "open" && (
+            <div className="rounded-lg border p-4 sm:col-start-2 sm:justify-self-end sm:w-full">
+              <CreateBidsBox
+                sellerUsername={auction.owner_name}
+                auctionId={auction.id}
+                startingPriceInCents={auction.startingPriceInCents}
+                currentPriceInCents={auction.currentPriceInCents}
+                hasBids={sortedBids.length > 0}
+              />
+            </div>
+          )}
         </div>
       </div>
 
