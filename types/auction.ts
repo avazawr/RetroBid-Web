@@ -11,3 +11,10 @@ export interface Auction {
   status: "open" | "closed";
   winner: string | null;
 }
+
+export interface CreateAuctionDto {
+  title: string;
+  description: string;
+  startingPriceInCents: number;
+  endsAt?: string;
+}

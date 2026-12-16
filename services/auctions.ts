@@ -1,5 +1,6 @@
 import "server-only";
-import type { Auction } from "@/types/auction";
+import type { Auction, CreateAuctionDto } from "@/types/auction";
+import { getToken } from "./session";
 
 const API_URL = process.env.API_URL;
 
@@ -20,14 +21,37 @@ export async function getAuctions(status: string): Promise<Auction[]> {
 export async function getAuctionById(id: string) {
   const response = await fetch(`${API_URL}/auctions/${id}`);
 
-  console.log("API status:", response.status);
-
   if (response.status === 404 || response.status === 400) {
     return null;
   }
 
   if (!response.ok) {
     throw new Error("RetroBid server is not responding.");
+  }
+
+  return response.json();
+}
+
+export async function createAuction(data: CreateAuctionDto) {
+  const token = await getToken();
+
+  const response = await fetch(`${API_URL}/auctions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+
+    throw new Error(
+      Array.isArray(error.message)
+        ? error.message.join(", ")
+        : error.message || "Failed to create auction.",
+    );
   }
 
   return response.json();
