@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RetroBid Web
 
-## Getting Started
+## Prerequisites
 
-First, run the development server:
+Make sure you have the following installed:
+
+- [Node.js](https://nodejs.org/)
+- npm
+- [Git](https://git-scm.com/)
+
+## Clone the repositories
+
+Clone both repositories:
+
+```bash
+git clone https://github.com/avazawr/retrobid.git
+git clone <RETROBID-WEB-REPOSITORY-URL>
+```
+
+## Backend setup
+
+Open a terminal in the `retrobid` directory:
+
+```bash
+cd retrobid
+npm install
+```
+
+Start the backend in development mode:
+
+```bash
+npm run start:dev
+```
+
+## RetroBid Web setup
+
+Open another terminal in the `retrobidweb` directory:
+
+```bash
+cd retrobidweb
+npm install
+```
+
+Create a `.env.local` file in the project root and configure the backend API URL:
+
+```env
+API_URL=http://localhost:4000
+```
+
+Start the RetroBid Web:
+s
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages and access
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Page            | Route            | Access                   |
+| --------------- | ---------------- | ------------------------ |
+| Auction list    | `/`              | Everyone                 |
+| Auction details | `/auctions/[id]` | Everyone                 |
+| Create auction  | `/auctions/new`  | Authenticated users only |
+| Login           | `/login`         | Everyone                 |
+| Register        | `/register`      | Everyone                 |
+| My Bids         | `/my-bids`       | Authenticated users only |
 
-## Learn More
+## Design decisions
 
-To learn more about Next.js, take a look at the following resources:
+### 1. JWT token storage
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The authentication token is stored in an HTTP-only cookie managed by Next.js.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This prevents client-side JavaScript from directly accessing the token and reduces the risk of token theft through XSS attacks. Server-side code reads the cookie and uses the token when making authenticated requests to the backend.
 
-## Deploy on Vercel
+### 2. Username extraction from JWT
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The username is decoded from the JWT payload on the server instead of being stored separately.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This avoids maintaining duplicate user information. Server-side components can use the decoded username to determine user-specific UI, such as whether the current user owns an auction.
+
+## Known limitations
+
+### 1. Expired authentication tokens
+
+When the backend rejects an authentication token with HTTP 401, the user is redirected to the login page. The application does not automatically refresh expired tokens, so the user must log in again.
+
+### 2. Time zones
+
+Auction end dates are displayed using the browser's German locale (`de-DE`). The displayed time is therefore converted to the user's local time zone. Different users may see different local times for the same auction deadline.
+
+### 3. Data freshness
+
+Auction data is fetched when a page is loaded or refreshed. Changes made by other users, such as new bids, are not pushed to an already open page in real time. Users may need to refresh the page to see the latest information.
+
+### 4. My Bids data fetching
+
+The My Bids page retrieves additional auction details for each auction separately. This requires multiple backend requests and may become slower as the number of auctions increases.
